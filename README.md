@@ -1,34 +1,40 @@
-# 🚨 Pikud HaOref - Live Alert Map
+# Pikud HaOref Alert Map 🚨
 
-Real-time visualization of Home Front Command (פיקוד העורף) alerts on an interactive Israeli map.
+Live alerts from Israel Home Front Command displayed on an interactive map with historical analysis and reports.
 
 ## Features
 
-- **Live polling** — fetches alerts from Pikud HaOref API every 2 seconds
-- **Interactive map** — Leaflet.js with dark theme, animated alert markers
-- **Alert sidebar** — scrollable list of recent alerts with timestamps
-- **Color-coded categories** — rockets, earthquakes, aircraft intrusion, etc.
-- **Alert banner** — full-width flash notification for new alerts
-- **Sound alert** — audio tone when new alerts arrive
-- **Test mode** — press `T` to inject simulated alerts for development
+- **LIVE Tab** — Real-time alert markers and region polygons with time filter
+- **History Region Tab** — 12-hour historical data with hour-based checkboxes, convex hull polygons per region
+- **Reports Tab** — KPIs, hourly line chart, region/place matrices, and area predictions
+- Audio notifications for new alerts
+- Drone no-fly zone overlay
+- Hebrew map labels
 
-## Quick Start
+## Quick Start (Local)
 
 ```bash
 npm install
-npm start
+node server.js
 ```
 
-Then open **http://localhost:3400** in your browser.
+Open http://localhost:3400
 
-## Architecture
+## Deploy to Render (Free)
 
-- `server.js` — Express proxy server that bypasses CORS when fetching from oref.org.il
-- `public/index.html` — Main page layout
-- `public/app.js` — Polling logic, map rendering, alert management
-- `public/areas.js` — Hebrew area names → lat/lng coordinate mapping (~250 areas)
-- `public/style.css` — Dark-themed responsive UI
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/avisratmp-stack/pikud-haoref-map)
 
-## Test Mode
+## Custom Domain (ponical.com/alert)
 
-Press **T** on your keyboard to inject random test alerts and see the map in action.
+After deploying to Render:
+1. Go to your Render service → Settings → Custom Domains
+2. Add `ponical.com`
+3. In your DNS provider, add a CNAME record: `ponical.com` → `pikud-haoref-map.onrender.com`
+4. Use a path rewrite or configure the app's base path as needed
+
+## Tech Stack
+
+- Node.js / Express backend
+- Leaflet.js interactive map
+- Vanilla JS frontend (no build step)
+- Local JSON persistence for alert history
