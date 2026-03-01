@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: pikud-haoref-map
+    runtime: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 3400
+      - key: NODE_ENV
+        value: production

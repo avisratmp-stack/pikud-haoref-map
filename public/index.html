@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚨 פיקוד העורף - מפת התרעות חיה</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header id="header">
+    <div class="header-left">
+      <div class="logo">🚨</div>
+      <div>
+        <h1>מפת התרעות פיקוד העורף</h1>
+        <p class="subtitle">עדכון חי בזמן אמת</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="status-indicator" class="status listening">
+        <span class="pulse"></span>
+        <span class="status-text">מאזין...</span>
+      </div>
+      <div id="clock"></div>
+    </div>
+  </header>
+
+  <!-- Map -->
+  <div id="map"></div>
+
+  <!-- Sidebar -->
+  <div id="alert-panel">
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab active" data-tab="live">🔴 LIVE</button>
+      <button class="tab" data-tab="history">📊 History Region</button>
+      <button class="tab" data-tab="reports">📈 Reports</button>
+    </div>
+
+    <!-- === LIVE TAB === -->
+    <div id="tab-live" class="tab-content active">
+      <div class="panel-header">
+        <h2>התרעות אחרונות</h2>
+        <span id="live-count" class="badge">0</span>
+      </div>
+
+      <div id="time-filter">
+        <div class="filter-row">
+          <label for="time-slider">טווח זמן:</label>
+          <span id="slider-value" class="filter-value">30 דקות</span>
+        </div>
+        <input type="range" id="time-slider" min="1" max="30" value="30" step="1" />
+        <div class="filter-ticks">
+          <span>1 דק'</span><span>10 דק'</span><span>20 דק'</span><span>30 דק'</span>
+        </div>
+        <div id="live-filter-stats" class="filter-stats"></div>
+      </div>
+
+      <div id="alert-list"></div>
+    </div>
+
+    <!-- === HISTORY REGION TAB === -->
+    <div id="tab-history" class="tab-content">
+      <div class="panel-header">
+        <h2>סינון לפי שעות ואזור</h2>
+        <span id="history-count" class="badge zero">0</span>
+      </div>
+
+      <div id="hour-filter">
+        <div class="hour-actions">
+          <button id="hour-select-all" class="hour-btn">בחר הכל</button>
+          <button id="hour-clear-all" class="hour-btn">נקה</button>
+        </div>
+        <div id="hour-checkboxes"></div>
+        <div id="hist-filter-stats" class="filter-stats"></div>
+      </div>
+
+      <div id="region-summary"></div>
+    </div>
+
+    <!-- === REPORTS TAB === -->
+    <div id="tab-reports" class="tab-content">
+      <div class="panel-header">
+        <h2>📈 דוחות וסטטיסטיקה</h2>
+        <button id="refresh-reports" class="btn-refresh" title="רענן">⟳</button>
+      </div>
+
+      <div id="reports-content">
+        <!-- KPI row -->
+        <div id="report-kpis" class="report-section"></div>
+
+        <!-- Hourly distribution -->
+        <div class="report-section">
+          <div class="section-title">התפלגות לפי שעות (12 שעות)</div>
+          <div id="report-hourly-chart" class="hourly-chart"></div>
+        </div>
+
+        <!-- Top regions -->
+        <div class="report-section">
+          <div class="section-title">אזורים מובילים</div>
+          <div id="report-top-regions"></div>
+        </div>
+
+        <!-- Area/Hour matrix -->
+        <div class="report-section">
+          <div class="section-title">מטריצת אזורים × שעות</div>
+          <div id="report-matrix-wrap" class="matrix-wrap">
+            <table id="report-matrix" class="matrix-table"></table>
+          </div>
+        </div>
+
+        <!-- Place/Hour matrix (specific areas) -->
+        <div class="report-section">
+          <div class="section-title">מטריצת יישובים × שעות (Top 40)</div>
+          <div id="report-place-matrix-wrap" class="matrix-wrap">
+            <table id="report-place-matrix" class="matrix-table"></table>
+          </div>
+        </div>
+
+        <!-- Predictions -->
+        <div class="report-section">
+          <div class="section-title">🔮 תחזית אזורים</div>
+          <div id="report-db-stats" class="db-stats"></div>
+          <div id="report-predictions"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- History load status toast -->
+  <div id="history-status" class="history-toast" style="display:none"></div>
+
+  <!-- Legend -->
+  <div id="legend">
+    <div class="legend-item"><span class="dot" style="background:#d32f2f"></span> התרעה חיה (5 דק')</div>
+    <div class="legend-item"><span class="dot" style="background:#4caf50"></span> התרעה ישנה</div>
+    <div class="legend-item"><span class="dot" style="background:#ff8800"></span> תחזית</div>
+    <div class="legend-divider"></div>
+    <label class="legend-toggle">
+      <input type="checkbox" id="toggle-nofly" />
+      <span class="dot" style="background:#42a5f5; border: 2px solid #1565c0;"></span>
+      אזורים אסורים לרחפנים
+    </label>
+    <div id="nofly-legend-details" class="nofly-details hidden">
+      <div class="legend-item"><span class="dot" style="background:#42a5f5"></span> שדה תעופה</div>
+      <div class="legend-item"><span class="dot" style="background:#ef5350"></span> בסיס צבאי</div>
+      <div class="legend-item"><span class="dot" style="background:#ffee58; border:1px solid #f57f17"></span> אתר גרעיני</div>
+      <div class="legend-item"><span class="dot" style="background:#ab47bc"></span> אתר ממשלתי</div>
+      <div class="legend-item"><span class="dot" style="background:#78909c"></span> כלא</div>
+      <div class="legend-item"><span class="dot" style="background:#ff9800"></span> תחנת כוח</div>
+      <div class="legend-item"><span class="dot" style="background:#e91e63"></span> אזור גבול</div>
+    </div>
+  </div>
+
+  <!-- Full-screen alert banner -->
+  <div id="alert-banner" class="hidden">
+    <div class="banner-content">
+      <div class="banner-icon">⚠️</div>
+      <div id="banner-text"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="areas.js"></script>
+  <script src="regions.js"></script>
+  <script src="nofly.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
